@@ -1,0 +1,8 @@
+
+
+#ifndef EGORZAKIROVLAB3_MENU_H
+#define EGORZAKIROVLAB3_MENU_H
+
+void Menu();
+
+#endif //EGORZAKIROVLAB3_MENU_H

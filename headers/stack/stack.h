@@ -1,17 +1,15 @@
 //
-// Created by User on 28.11.2026.
+// Created by Ilya Atmazhitov on 28.11.2026.
 //
 
-#ifndef LAB3_STACK_H
-#define LAB3_STACK_H
-
+#ifndef EGORZAKIROVLAB3_STACK_H
+#define EGORZAKIROVLAB3_STACK_H
 #include <stdbool.h>
 #include <stddef.h>
 
 typedef struct {
     int *data;
     size_t size;
-    size_t capacity;
 } Stack;
 
 // Инициализация стека.
@@ -35,4 +33,4 @@ size_t GetSize(Stack *s);
 // Очистка стека
 void StackFree(Stack *s);
 
-#endif //LAB3_STACK_H
+#endif //EGORZAKIROVLAB3_STACK_H

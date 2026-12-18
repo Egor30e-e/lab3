@@ -3,66 +3,57 @@
 #include <stdio.h>
 #include "stack.h"
 
-Stack* NewStack(size_t start_capacity) {
-    Stack *s = malloc(sizeof(Stack));
 
-    if (s == NULL) {
-        printf("Ошибка выделения памяти");
-        exit(1);
+Stack* NewStack() {
+    Stack *s= malloc(sizeof(Stack));
+    if (s != NULL) {
+        s -> top = NULL;
     }
-
-    if (start_capacity == 0) {
-        start_capacity = 1;
-    }
-
-    s -> data = malloc(sizeof(int) * start_capacity);
-    if (s -> data == NULL) {
-        printf("Ошибка выделения памяти");
-        exit(1);
-    }
-    s -> size = 0;
     return s;
 }
 
-void Push(Stack *s, int elem) {
-    int* new_data = realloc(s -> data, (s -> size + 1) * sizeof(int));
-    if (new_data == NULL) {
-        printf("Ошибка выделения памяти");
-        exit(1);
+
+bool Push(Stack *s, int item) {
+    Node* node = malloc(sizeof(Node));
+    if (node == NULL) {
+        return false;
     }
-    s -> data = new_data;
-    s -> data[s -> size] = elem;
-    s -> size++;
+
+    node -> elem = item;
+    node -> next = s -> top;
+    s -> top = node;
+    return true;
 }
 
+//  1 2 3 4 5
 bool IsEmpty(Stack *s) {
-    return s -> size == 0;
+    return s -> top == NULL;
 }
 
-int Pop(Stack *s) {
-    if (IsEmpty(s)) {
-        printf("Стек пуст");
-        exit(1);
+bool Pop(Stack *s, int *elem) {
+    if (!Peek(s, elem)) {
+        return false;
     }
-
-    return s -> data[--s->size];
+    Node *del = s -> top;
+    s -> top = del -> next;
+    free(del);
+    return true;
 }
 
-int Peek(Stack *s) {
+bool Peek(Stack *s, int *elem) {
     if (IsEmpty(s)) {
-        printf("Стек пуст");
-        exit(1);
+        return false;
     }
-
-    return s -> data[s->size - 1];
-}
-
-size_t GetSize(Stack *s) {
-    return s -> size;
+    *elem = s -> top -> elem;
+    return true;
 }
 
 void StackFree(Stack *s) {
-    free(s -> data);
-    s -> data = NULL;
+    if (s == NULL) {
+        return;
+    }
+    int elem;
+    while (Pop(s, &elem)) {} // заглушка
     free(s);
 }
+

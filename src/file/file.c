@@ -1,7 +1,3 @@
-//
-// Created by Ilya Atmazhitov on 11.12.2026.
-//
-
 #include "file.h"
 
 #include <stdio.h>
@@ -13,14 +9,15 @@ bool WriteFile(char *fileName, Stack *s, char *mode) {
         return false;
     }
 
-    for (size_t i = 0; i < GetSize(s); i++) {
-        fprintf(f, "%d ", s -> data[i]);
+    Node *curr = s -> top;
+    while (curr != NULL) {
+        fprintf(f, "%d ", curr -> elem);
+        curr = curr -> next;
     }
     fprintf(f, "\n");
     fclose(f);
     return true;
 }
-// mode - "r", "w", "a" - добавление в конец файла, r+, w+, a+
 
 bool ReadFile(char *fileName) {
     FILE *f = fopen(fileName, "r");

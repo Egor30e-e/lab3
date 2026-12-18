@@ -7,8 +7,8 @@
 #include "stack.h"
 
 void Sort(Stack *s);
-void Merge(int *data, int *tmp, int left, int mid, int right);
-void MergeSortRecursive(int* data, int* tmp, int left, int right);
-bool MergeSort(Stack *s);
+Node* Merge(Node *a, Node *b) ;
+Node* MergeSortRecursive(Node *top);
+void MergeSort(Stack *s);
 
 #endif //EGORZAKIROVLAB3_SORT_H

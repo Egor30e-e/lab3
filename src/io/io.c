@@ -1,10 +1,4 @@
-//
-// Created by Ilya Atmazhitov on 11.12.2026.
-//
-
-
 #include "io.h"
-
 #include <stdlib.h>
 
 bool ReadStack(Stack *s,  FILE *stream) {
@@ -27,13 +21,14 @@ bool ReadStack(Stack *s,  FILE *stream) {
     }
     return false;
 }
-// 5 2 4 5 6
 
 void PrintStack(Stack *s) {
-    for (size_t i = 0; i < GetSize(s); i++) {
-        printf("%d ", s->data[i]);
-    }
+    Node *curr = s -> top;
 
+    while (curr != NULL) {
+        printf("%d ", curr -> elem);
+        curr = curr -> next;
+    }
     printf("\n");
 }
 

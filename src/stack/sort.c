@@ -1,108 +1,67 @@
 #include "sort.h"
-
 #include <stdlib.h>
 
-// 5 3 2 1 4
-// 3 5 2 1 4
-// 3 2 5 1 4
-// 2 3 5 1 4
-// 1 2 3 5 4
-// 1 2 3 4 5
-
 void Sort(Stack *s) {
-    for (int i = 1; i < GetSize(s); i++) {
-        int num = s -> data[i];
-        int j = i; // i - на каком элементе мы сейчас находимся, j - куда мы хотим вставить наш элемент
-        while (j > 0 && s -> data[j - 1] > num) { // j > 0 -  то что элементы слева еще существуют
-            s -> data[j] = s ->data[j - 1];
-            j--;
-        }
-        // 2 > 0 && 5 > 2
-        s -> data[j] = num;
-    }
-}
-
-// 2 5 8 1 3 7
-// 1: 2 5 8
-// 2: 1 3 7
-// left = 0; mid = 3; right = 6
-// 1: 0 1 2
-// 2: 3 4 5
-
-
-
-void Merge(int *data, int *tmp, int left, int mid, int right) {
-    size_t i = left, j = mid, k = left;
-    while (i < mid && j < right) {
-        if (data[i] <= data[j]) {
-            tmp[k] = data[i];
-            i++;
+    Node *res = NULL; // первый отсортированный элемент списка
+    Node *curr = s -> top;
+    while (curr != NULL) {
+        Node *next = curr -> next;
+        if (res == NULL || curr -> elem < res -> elem) {
+            curr -> next = res;
+            res = curr;
         } else {
-            tmp[k] = data[j];
-            j++;
+            Node *find = res;
+            while (find -> next != NULL && find -> next -> elem <= curr -> elem) {
+                find = find -> next;
+            }
+            curr -> next = find -> next;
+            find -> next = curr;
         }
-        k++;
+        curr = next;
     }
-
-    // data = 2 5 8 1 3 7
-    // tmp = 1 2 3 5 7 8
-    // i = 2, j = 6, k = 5, mid = 3
-
-    while (i < mid) {
-        tmp[k] = data[i];
-        i++;
-        k++;
-    }
-
-    while (j < right) {
-        tmp[k] = data[j];
-        j++;
-        k++;
-    }
-
-    for (size_t l = left; l < right; l++) {
-        data[l] = tmp[l];
-    }
+    s -> top = res;
 }
 
-// function mergeSortRecursive(a : int[n]; left, right : int):
-//     if left + 1 >= right
-//         return
-//     mid = (left + right) / 2
-//     mergeSortRecursive(a, left, mid)
-//     mergeSortRecursive(a, mid, right)
-//     merge(a, left, mid, right)
-
-void MergeSortRecursive(int* data, int* tmp, int left, int right) {
-    if (right - left < 2) {
-        return;
+Node* Merge(Node *a, Node *b) {
+    Node item;
+    item.next = NULL;
+    item.elem = 0;
+    Node *tail = &item;
+    while (a != NULL && b != NULL) {
+        if (a -> elem <= b -> elem) {
+            tail -> next = a;
+            a = a -> next;
+        } else {
+            tail -> next = b;
+            b = b -> next;
+        }
+        tail = tail -> next;
     }
-
-    int mid = (left + right) / 2;
-    MergeSortRecursive(data, tmp, left, mid);
-    MergeSortRecursive(data, tmp, mid, right); // вот это будет выполняться когда выполнится строка 82
-    Merge(data, tmp, left, mid, right);
+    tail -> next = a != NULL ? a : b;
+    return item.next;
 }
 
-// data = 5 3 2 1 4
-// tmp - пустой
-// left = 0, right = 5
-// mid = 2
-// То есть левая часть: 5 3
-// Правая часть: 2 1 4
-
-
-bool MergeSort(Stack *s) {
-    if (GetSize(s) < 2) {
-        return true;
+Node* MergeSortRecursive(Node *top) {
+    if (top == NULL || top -> next == NULL) {
+       return top;
     }
 
-    int *tmp = malloc(GetSize(s) * sizeof(int));
-    if (tmp == NULL) {
-        return false;
+    Node *slow = top;
+    Node *fast = top -> next;
+    while (fast != NULL && fast -> next != NULL) {
+        slow = slow -> next;
+        fast = fast -> next -> next;
     }
 
-    MergeSortRecursive(s -> data, tmp, 0, GetSize(s));
-    free(tmp);
-    return true;
+    Node* right = slow -> next;
+    slow -> next = NULL;
+
+    Node *left = MergeSortRecursive(top);
+    right = MergeSortRecursive(right);
+    return Merge(left, right);
 }
+
+void MergeSort(Stack *s) {
+    s -> top = MergeSortRecursive(s->top);
+}
+

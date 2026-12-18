@@ -1,11 +1,7 @@
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <time.h>
-
-#include "file.h"
-#include "menu.h"
-#include "sort.h"
+#include <stdio.h>
+#include "headers/file/file.h"
+#include "headers/menu/menu.h"
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {

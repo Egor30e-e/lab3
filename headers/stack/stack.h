@@ -1,34 +1,32 @@
-//
-// Created by Ilya Atmazhitov on 28.11.2026.
-//
 
 #ifndef EGORZAKIROVLAB3_STACK_H
 #define EGORZAKIROVLAB3_STACK_H
 #include <stdbool.h>
-#include <stddef.h>
+
+typedef struct Node Node;
+struct Node {
+    Node *next;
+    int elem;
+};
 
 typedef struct {
-    int *data;
-    size_t size;
+    Node *top;
 } Stack;
 
 // Инициализация стека.
-Stack* NewStack(size_t start_capacity);
+Stack* NewStack();
 
 // Добавление нового элемента в конец стека.
-void Push(Stack *s, int elem);
+bool Push(Stack *s, int elem);
 
 // Проверка на то, что стек не пустой
 bool IsEmpty(Stack *s);
 
 // Удаление верхнего элемента Pop.
-int Pop(Stack *s);
+bool Pop(Stack *s, int *elem);
 
 // Просмотр верхнего элемента Peek
-int Peek(Stack *s);
-
-// Получение размера стека
-size_t GetSize(Stack *s);
+bool Peek(Stack *s, int *elem);
 
 // Очистка стека
 void StackFree(Stack *s);

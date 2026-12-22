@@ -9,7 +9,7 @@ time_include = []
 time_merge = []
 
 # 1. Читаем данные из CSV
-with open("../../../Downloads/EgorZakirovLab3 2/build/results.csv", mode="r", encoding="utf-8") as file:
+with open("results.csv", mode="r", encoding="utf-8") as file:
     reader = csv.DictReader(file)
     for row in reader:
         sizes.append(int(row["Size"]))

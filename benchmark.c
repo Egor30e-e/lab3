@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -6,60 +5,99 @@
 #include "sort.h"
 #include "stack.h"
 
-void fill_random(Stack *s1, Stack *s2, int n) {
+bool fill_random(Stack *s1, Stack *s2, int n) {
     for (int i = 0; i < n; i++) {
         int num = rand() % 100000;
-        Push(s1, num);
-        Push(s2, num);
+        if (!Push(s1, num) || !Push(s2, num)) {
+            return false;
+        }
     }
+    return true;
 }
-
 
 int main(void) {
     srand((unsigned int)time(NULL));
 
-    int sizes[] = {5000, 10000, 20000, 30000, 40000, 50000, 75000};
+    int sizes[] = {5000, 7500, 10000, 12500, 15000};
     int num_sizes = sizeof(sizes) / sizeof(sizes[0]);
 
-    FILE *csv = fopen("results.csv", "w");
+    const char *csvPath = "results.csv";
+    const char *command = "python3 plot.py";
+    FILE *script = fopen("build/plot.py", "r");
+    if (script) {
+        fclose(script);
+        csvPath = "build/results.csv";
+        command = "cd build && python3 plot.py";
+    }
+
+    FILE *csv = fopen(csvPath, "w");
     if (csv == NULL) {
         perror("Не удалось создать CSV-файл");
         return 1;
     }
 
-    fprintf(csv, "Size,Method_Include_Time,Method_Merge_Time\n");
+    if (fprintf(csv, "Size,Method_Include_Time,Method_Merge_Time\n") < 0) {
+        fclose(csv);
+        return 1;
+    }
 
     for (int i = 0; i < num_sizes; i++) {
         int n = sizes[i];
-        Stack *s1 = NewStack(n);
-        Stack *s2 = NewStack(n);
+        Stack *s1 = NewStack();
+        Stack *s2 = NewStack();
 
-        fill_random(s1, s2, n);
+        if (!s1 || !s2 || !fill_random(s1, s2, n)) {
+            StackFree(s1);
+            StackFree(s2);
+            fclose(csv);
+            return 1;
+        }
 
-        clock_t start_include = clock();
-        Sort(s1);
-        double time_include = (double)(clock() - start_include) / CLOCKS_PER_SEC;
+        clock_t start = clock();
+        bool inserted = Sort(s1);
+        double insertion = (double)(clock() - start) / CLOCKS_PER_SEC;
 
-        clock_t start_merge = clock();
-        MergeSort(s2);
-        double time_merge = (double)(clock() - start_merge) / CLOCKS_PER_SEC;
+        start = clock();
+        bool merged = MergeSort(s2);
+        double merge = (double)(clock() - start) / CLOCKS_PER_SEC;
 
-        fprintf(csv, "%d,%.6f,%.6f\n", n, time_include, time_merge);
-        printf("N = %d | Метод включения: %.6f с | Метод слияния: %.6f с\n", n, time_include, time_merge);
+        int a, b, previous = 0;
+        int j = 0;
+        while (j < n && Pop(s1, &a) && Pop(s2, &b)) {
+            if (a != b || (j > 0 && a < previous)) {
+                break;
+            }
+            previous = a;
+            j++;
+        }
+        if (!inserted || !merged || j != n || Pop(s1, NULL) || Pop(s2, NULL)) {
+            StackFree(s1);
+            StackFree(s2);
+            fclose(csv);
+            fprintf(stderr, "Ошибка сортировки при N = %d\n", n);
+            return 1;
+        }
 
         StackFree(s1);
         StackFree(s2);
+
+        if (fprintf(csv, "%d,%.6f,%.6f\n", n, insertion, merge) < 0) {
+            fclose(csv);
+            return 1;
+        }
+        printf("N = %d | Вставки: %.6f с | Слияние: %.6f с\n", n, insertion, merge);
     }
 
-    fclose(csv);
+    if (fclose(csv) != 0) {
+        perror("Ошибка сохранения CSV");
+        return 1;
+    }
 
     printf("Запуск Python для построения графиков...\n");
-    int status = system("python3 plot.py");
-    if (status != 0) {
+    if (system(command) != 0) {
         fprintf(stderr, "Ошибка при выполнении Python-скрипта\n");
         return 1;
     }
 
     return 0;
 }
-

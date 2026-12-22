@@ -7,4 +7,5 @@
 
 bool ReadStack(Stack *s,  FILE *stream);
 void PrintStack(Stack *s);
+bool WriteStack(Stack *s, FILE *stream);
 #endif //EGORZAKIROVLAB3_IO_H

@@ -1,5 +1,5 @@
 #include "file.h"
-
+#include "io.h"
 #include <stdio.h>
 
 bool WriteFile(char *fileName, Stack *s, char *mode) {
@@ -8,15 +8,11 @@ bool WriteFile(char *fileName, Stack *s, char *mode) {
     if (!f) {
         return false;
     }
-
-    Node *curr = s -> top;
-    while (curr != NULL) {
-        fprintf(f, "%d ", curr -> elem);
-        curr = curr -> next;
+    if (!WriteStack(s, f)) {
+        fclose(f);
+        return false;
     }
-    fprintf(f, "\n");
-    fclose(f);
-    return true;
+    return fclose(f) == 0;
 }
 
 bool ReadFile(char *fileName) {
@@ -28,10 +24,9 @@ bool ReadFile(char *fileName) {
 
     int ch;
     while ((ch = fgetc(f)) != EOF) {
-        putchar(ch);
+        printf("%c", ch);
     }
 
-    fclose(f);
-    return true;
+    return fclose(f) == 0;
 }
 

@@ -1,4 +1,6 @@
 #include "io.h"
+
+#include <stdio.h>
 #include <stdlib.h>
 
 bool ReadStack(Stack *s,  FILE *stream) {
@@ -23,12 +25,33 @@ bool ReadStack(Stack *s,  FILE *stream) {
 }
 
 void PrintStack(Stack *s) {
-    Node *curr = s -> top;
-
-    while (curr != NULL) {
-        printf("%d ", curr -> elem);
-        curr = curr -> next;
-    }
-    printf("\n");
+  WriteStack(s,stdout);
 }
+bool WriteStack(Stack *s, FILE *stream) {
+    if (!s || !stream) {
+        return false;
+    }
 
+    Stack *tmp = NewStack();
+    if (!tmp) {
+        return false;
+    }
+
+    int item;
+    while (Pop(s, &item)) {
+        if (!Push(tmp, item)) {
+            Push(s, item);
+            break;
+        }
+        fprintf(stream, "%d ", item);
+    }
+
+    while (Pop(tmp, &item)) {
+        if (!Push(s, item)) {
+            break;
+        }
+    }
+
+    StackFree(tmp);
+    return fprintf(stream, "\n") >= 0;
+}

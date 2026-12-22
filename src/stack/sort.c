@@ -1,67 +1,96 @@
 #include "sort.h"
-#include <stdlib.h>
 
-void Sort(Stack *s) {
-    Node *res = NULL; // первый отсортированный элемент списка
-    Node *curr = s -> top;
-    while (curr != NULL) {
-        Node *next = curr -> next;
-        if (res == NULL || curr -> elem < res -> elem) {
-            curr -> next = res;
-            res = curr;
-        } else {
-            Node *find = res;
-            while (find -> next != NULL && find -> next -> elem <= curr -> elem) {
-                find = find -> next;
-            }
-            curr -> next = find -> next;
-            find -> next = curr;
+bool Insert(Stack *s, Stack *sorted, int item) {
+    int value;
+    while (Pop(sorted, &value)) {
+        if (value <= item) {
+            return Push(sorted, value) && Push(sorted, item);
         }
-        curr = next;
+        if (!Push(s, value)) return false;
     }
-    s -> top = res;
+    return Push(sorted, item);
 }
 
-Node* Merge(Node *a, Node *b) {
-    Node item;
-    item.next = NULL;
-    item.elem = 0;
-    Node *tail = &item;
-    while (a != NULL && b != NULL) {
-        if (a -> elem <= b -> elem) {
-            tail -> next = a;
-            a = a -> next;
-        } else {
-            tail -> next = b;
-            b = b -> next;
+bool Sort(Stack *s) {
+    if (!s) return false;
+    Stack *sorted = NewStack();
+    if (!sorted) return false;
+
+    int item;
+    while (Pop(s, &item)) {
+        if (!Insert(s, sorted, item)) {
+            StackFree(sorted);
+            return false;
         }
-        tail = tail -> next;
     }
-    tail -> next = a != NULL ? a : b;
-    return item.next;
+    while (Pop(sorted, &item)) {
+        if (!Push(s, item)) {
+            StackFree(sorted);
+            return false;
+        }
+    }
+    StackFree(sorted);
+    return true;
 }
 
-Node* MergeSortRecursive(Node *top) {
-    if (top == NULL || top -> next == NULL) {
-       return top;
+bool Merge(Stack *s, Stack *left, Stack *right, bool ascending) {
+    int a, b;
+    bool hasA = Pop(left, &a);
+    bool hasB = Pop(right, &b);
+
+    while (hasA && hasB) {
+        if (ascending ? a >= b : a <= b) {
+            if (!Push(s, a)) return false;
+            hasA = Pop(left, &a);
+        } else {
+            if (!Push(s, b)) return false;
+            hasB = Pop(right, &b);
+        }
     }
-
-    Node *slow = top;
-    Node *fast = top -> next;
-    while (fast != NULL && fast -> next != NULL) {
-        slow = slow -> next;
-        fast = fast -> next -> next;
+    while (hasA) {
+        if (!Push(s, a)) return false;
+        hasA = Pop(left, &a);
     }
-
-    Node* right = slow -> next;
-    slow -> next = NULL;
-
-    Node *left = MergeSortRecursive(top);
-    right = MergeSortRecursive(right);
-    return Merge(left, right);
+    while (hasB) {
+        if (!Push(s, b)) return false;
+        hasB = Pop(right, &b);
+    }
+    return true;
 }
 
-void MergeSort(Stack *s) {
-    s -> top = MergeSortRecursive(s->top);
+bool Split(Stack *s, Stack *left, Stack *right) {
+    int item;
+    while (Pop(s, &item)) {
+        if (!Push(left, item)) return false;
+        if (Pop(s, &item) && !Push(right, item)) return false;
+    }
+    return true;
 }
 
+bool MergeSortRecursive(Stack *s, bool ascending) {
+    int a, b;
+    if (!Pop(s, &a)) return true;
+    if (!Pop(s, &b)) return Push(s, a);
+
+    Stack *left = NewStack();
+    Stack *right = NewStack();
+    if (!left || !right) {
+        StackFree(left);
+        StackFree(right);
+        return false;
+    }
+
+    bool result = Push(left, a) && Push(right, b);
+    if (result) result = Split(s, left, right);
+    if (result) result = MergeSortRecursive(left, !ascending);
+    if (result) result = MergeSortRecursive(right, !ascending);
+    if (result) result = Merge(s, left, right, ascending);
+
+    StackFree(left);
+    StackFree(right);
+    return result;
+}
+
+bool MergeSort(Stack *s) {
+    return s && MergeSortRecursive(s, true);
+}

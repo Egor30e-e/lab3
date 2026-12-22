@@ -25,26 +25,16 @@ bool Push(Stack *s, int item) {
     return true;
 }
 
-//  1 2 3 4 5
-bool IsEmpty(Stack *s) {
-    return s -> top == NULL;
-}
-
-bool Pop(Stack *s, int *elem) {
-    if (!Peek(s, elem)) {
+bool Pop(Stack *s,int *item) {
+    if (s->top == NULL) {
         return false;
     }
     Node *del = s -> top;
+    if (item) {
+        *item = del -> elem;
+    }
     s -> top = del -> next;
     free(del);
-    return true;
-}
-
-bool Peek(Stack *s, int *elem) {
-    if (IsEmpty(s)) {
-        return false;
-    }
-    *elem = s -> top -> elem;
     return true;
 }
 
@@ -52,8 +42,7 @@ void StackFree(Stack *s) {
     if (s == NULL) {
         return;
     }
-    int elem;
-    while (Pop(s, &elem)) {} // заглушка
+    while (Pop(s,NULL)) {}
     free(s);
 }
 

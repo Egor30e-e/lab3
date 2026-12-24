@@ -14,7 +14,7 @@ COMMON_OBJS = $(addprefix $(BUILD_DIR)/, $(notdir $(COMMON_SRCS:.c=.o)))
 
 VPATH = . src/file src/io src/menu src/stack
 
-TARGET_APP = lab3
+TARGET_APP = $(BUILD_DIR)/lab3
 TARGET_BENCH = $(BUILD_DIR)/bench
 
 all: $(TARGET_APP) $(TARGET_BENCH)

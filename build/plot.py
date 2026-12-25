@@ -30,6 +30,8 @@ plt.tight_layout()
 
 # 3. Сохраняем график в файл
 output_image = "chart.png"
+plt.xscale("log")
+plt.yscale("log")
 plt.savefig(output_image, dpi=300)
 
 # 4. Открываем сохранённый файл системной программой

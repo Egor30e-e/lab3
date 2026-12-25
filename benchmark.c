@@ -18,7 +18,7 @@ bool fill_random(Stack *s1, Stack *s2, int n) {
 int main(void) {
     srand((unsigned int)time(NULL));
 
-    int sizes[] = {5000, 7500, 10000, 12500, 15000};
+    int sizes[] = {100, 250, 500, 1000, 2000, 4000, 8000};;
     int num_sizes = sizeof(sizes) / sizeof(sizes[0]);
 
     const char *csvPath = "results.csv";
